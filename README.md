@@ -1,71 +1,77 @@
-# TP1DR1 Math Service
+# TP2DR1 - Reserva de Passagens
 
-Servico REST sem estado desenvolvido com Spring Boot para operacoes matematicas basicas.
+API Spring Boot para cadastro de reservas de passagens de onibus.
 
-## Tecnologias
-
-- Java 21
-- Spring Boot
-- Spring Web
-- Maven
-
-## Como executar
+## Rodando o projeto
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-A aplicacao inicia por padrao em `http://localhost:8080`.
+A API sobe em `http://localhost:8080`.
 
-## Como testar
+Para executar os testes:
 
 ```bash
 ./mvnw test
-./mvnw clean package
 ```
 
-## Endpoints
+## Rotas
 
-| Operacao | Metodo | Endpoint |
+| Metodo | Rota | Uso |
 |---|---|---|
-| Adicao | GET/POST | `/api/math/add?a=10&b=5` |
-| Subtracao | GET/POST | `/api/math/subtract?a=10&b=5` |
-| Multiplicacao | GET/POST | `/api/math/multiply?a=10&b=5` |
-| Divisao | GET/POST | `/api/math/divide?a=10&b=5` |
-| Exponenciacao | GET/POST | `/api/math/power?base=2&exponent=3` |
+| GET | `/passagens` | Lista as passagens |
+| POST | `/passagens` | Cria uma passagem |
+| GET | `/passagens/{id}` | Busca por id |
+| PUT | `/passagens/{id}` | Atualiza por id |
+| DELETE | `/passagens/{id}` | Remove por id |
+| GET | `/passagens/busca?destino=Rio%20de%20Janeiro` | Filtra por destino |
 
-## Exemplos com curl
+## Criar passagem
 
 ```bash
-curl "http://localhost:8080/api/math/add?a=10&b=5"
-curl -X POST "http://localhost:8080/api/math/add?a=10&b=5"
-
-curl "http://localhost:8080/api/math/subtract?a=10&b=5"
-curl -X POST "http://localhost:8080/api/math/subtract?a=10&b=5"
-
-curl "http://localhost:8080/api/math/multiply?a=10&b=5"
-curl -X POST "http://localhost:8080/api/math/multiply?a=10&b=5"
-
-curl "http://localhost:8080/api/math/divide?a=10&b=5"
-curl -X POST "http://localhost:8080/api/math/divide?a=10&b=5"
-
-curl "http://localhost:8080/api/math/power?base=2&exponent=3"
-curl -X POST "http://localhost:8080/api/math/power?base=2&exponent=3"
+curl -i -X POST http://localhost:8080/passagens \
+  -H "Content-Type: application/json" \
+  -d '{
+    "passageiro": "Carlos Souza",
+    "assento": 10,
+    "origem": "Sao Paulo",
+    "destino": "Curitiba",
+    "data": "2026-06-15",
+    "status": "Reservada"
+  }'
 ```
 
-## Tratamento de erro
+Retorna `201 Created`.
 
-Divisao por zero retorna HTTP 400:
+## Atualizar passagem
 
-```json
-{
-  "error": "Division by zero is not allowed"
-}
+```bash
+curl -i -X PUT http://localhost:8080/passagens/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "passageiro": "Carlos Souza Atualizado",
+    "assento": 11,
+    "origem": "Sao Paulo",
+    "destino": "Florianopolis",
+    "data": "2026-06-20",
+    "status": "Confirmada"
+  }'
 ```
 
-## Estrutura principal
+Retorna `200 OK`.
 
-- `src/main/java/com/br/infnet/tp1dr1/Tp1dr1Application.java`: classe principal Spring Boot.
-- `src/main/java/com/br/infnet/tp1dr1/controller/MathController.java`: endpoints REST.
-- `src/main/java/com/br/infnet/tp1dr1/dto/`: DTOs de resposta.
-- `src/test/java/com/br/infnet/tp1dr1/MathControllerTest.java`: testes automatizados dos endpoints.
+## Tratamento de erros
+
+- Assento já reservado: `400 Bad Request`
+- Assento ausente ou nulo: `400 Bad Request`
+- Passagem inexistente: `404 Not Found`
+
+## Estrutura
+
+- `controllers`: endpoints
+- `services`: regras e lista em memoria
+- `dtos`: entrada e saida da API
+- `models`: classe `Passagem`
+
+O diretorio `tp2dr1-cli` fica junto da entrega como projeto criado pela Spring Boot CLI.

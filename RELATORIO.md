@@ -1,270 +1,214 @@
-# Relatório do Projeto: Serviço REST de Operações Matemáticas
+# Relatório do Projeto: Sistema de Reserva de Passagens de Ônibus
 
 ## 1. Introdução
 
-Este projeto implementa um serviço REST sem estado para operações matemáticas básicas. A aplicação foi desenvolvida com Spring Boot, Java e Maven, mantendo uma estrutura simples para facilitar execução, avaliação e manutenção.
+Este projeto implementa uma API RESTful para reserva de passagens de ônibus. A aplicação permite listar, cadastrar, consultar, atualizar, excluir e buscar passagens por destino.
 
-## 2. Objetivo do Projeto
+Os dados ficam apenas em memória. Não há banco de dados, JPA, Hibernate, Spring Data ou Bean Validation. Essa escolha segue o objetivo da atividade: praticar CRUD com Spring Boot, `ArrayList`, DTOs, camadas e códigos HTTP.
 
-O objetivo é disponibilizar endpoints HTTP para adição, subtração, multiplicação, divisão e exponenciação. Cada operação aceita chamadas por GET e POST com o mesmo comportamento.
+## 2. Objetivo do projeto
 
-## 3. Tecnologias Utilizadas
+O objetivo foi construir uma API simples para demonstrar:
+
+- separação entre controller, service, DTO e model;
+- armazenamento temporário com `ArrayList`;
+- criação e atualização de recursos usando DTOs;
+- retorno dos status HTTP pedidos na rubrica;
+- uso de `ResponseStatusException` para erros `400` e `404`.
+
+## 3. Tecnologias utilizadas
 
 - Java 21
 - Spring Boot 4.0.6
 - Spring Web
+- Spring Boot DevTools
+- Lombok
 - Maven
 - JUnit 5
-- IntelliJ IDEA
-- Git
 
-## 4. Escolha da Ferramenta de Construção
+As dependências ficam no `pom.xml`. O projeto principal usa `spring-boot-starter-web`, `spring-boot-devtools`, `lombok` e `spring-boot-starter-test`.
 
-O Maven foi escolhido como ferramenta de build por sua padronização no ecossistema Java, estrutura previsível e integração direta com o Spring Boot e o IntelliJ IDEA. O arquivo `pom.xml` permite declarar dependências de forma clara e reproduzível.
+## 4. Criação dos projetos
 
-Em comparação, o Gradle oferece maior flexibilidade, scripts mais customizáveis e pode ser mais performático em projetos grandes. Para este projeto acadêmico, o Maven é mais adequado por ser simples, direto, fácil de revisar e fácil de reproduzir por professores, monitores e colegas.
+O projeto principal foi mantido como um projeto Maven com Spring Boot. A estrutura foi ajustada para atender ao enunciado de reserva de passagens.
 
-## 5. Criação do Projeto com Spring Initializr
-
-O projeto pode ser criado pelo Spring Initializr Web com os seguintes passos:
-
-1. Acessar o Spring Initializr.
-2. Selecionar Maven como ferramenta de build.
-3. Selecionar Java como linguagem.
-4. Configurar os metadados do projeto.
-5. Adicionar a dependência Spring Web.
-6. Gerar e baixar o projeto.
-7. Importar a pasta no IntelliJ IDEA.
-
-Configuração usada neste projeto:
-
-- Project: Maven
-- Language: Java
-- Java: 21
-- Packaging: Jar
-- Dependency: Spring Web
-- Group: `com.br.infnet`
-- Artifact: `tp1dr1`
-- Package: `com.br.infnet.tp1dr1`
-
-## 6. Criação do Projeto com Spring Boot CLI
-
-Também seria possível iniciar um projeto equivalente pela Spring Boot CLI:
-
+A atividade também pede um projeto secundário criado pela Spring Boot CLI.
 ```bash
-spring init \
-  --build=maven \
-  --java-version=21 \
-  --dependencies=web \
-  --group-id=com.br.infnet \
-  --artifact-id=tp1dr1 \
-  --name=tp1dr1 \
-  tp1dr1
+spring init --target=https://start.spring.io --type=maven-project --build=maven --boot-version=4.0.6 --java-version=21 --dependencies=web,devtools,lombok --group-id=com.br.infnet --artifact-id=tp2dr1-cli --name=tp2dr1-cli --package-name=com.br.infnet.tp2dr1cli --packaging=jar --extract --force tp2dr1-cli
 ```
 
-O Spring Initializr Web é preferível para quem está começando ou quer conferir visualmente as opções. A Spring Boot CLI é melhor para quem já conhece as configurações e deseja automatizar a criação de projetos por terminal ou scripts.
+O comando usou o Spring Initializr em `https://start.spring.io` e extraiu o projeto secundário no diretório da entrega. No `pom.xml` gerado, a opção `web` foi resolvida pelo Initializr do Spring Boot 4.0.6 como `spring-boot-starter-webmvc`, além de `spring-boot-devtools` e `lombok`.
 
-## 7. Gerenciamento de Dependências
+## 5. Organização em camadas
 
-As dependências foram configuradas no `pom.xml`. O projeto usa `spring-boot-starter-web` para habilitar controllers REST, servidor Tomcat embutido e conversão JSON. O projeto também usa `spring-boot-starter-test` para testes automatizados.
+A aplicação principal foi organizada no pacote base `com.br.infnet.tp2dr1`:
 
-O uso de starters oficiais reduz conflitos de versão, simplifica configuração e permite que o Spring Boot gerencie versões compatíveis.
-
-## 8. Uso da Autoconfiguração do Spring Boot
-
-A classe principal `Tp1dr1Application` possui a anotação `@SpringBootApplication`, que combina:
-
-- `@Configuration`
-- `@EnableAutoConfiguration`
-- `@ComponentScan`
-
-Com a dependência `spring-boot-starter-web`, o Spring Boot configura automaticamente o Tomcat embutido, o `DispatcherServlet`, conversão JSON e mapeamento de controllers REST.
-
-## 9. Configuração do IntelliJ IDEA
-
-Etapas para abrir e executar no IntelliJ IDEA:
-
-1. Abrir o IntelliJ IDEA.
-2. Selecionar `Open`.
-3. Escolher a pasta do projeto.
-4. Aguardar a importação Maven.
-5. Conferir o SDK Java 21.
-6. Abrir o `pom.xml` e sincronizar dependências.
-7. Executar `Tp1dr1Application`.
-
-Capturas de tela incluídas:
-
-![Spring Initializr configurado](img/spring-initializr.png)
-![Projeto no IntelliJ IDEA](img/intellij-projeto.png)
-![SDK Java configurado](img/sdk-java.png)
-![Maven sincronizado](img/maven-sincronizado.png)
-![Estrutura de pastas](img/estrutura-pastas.png)
-![Classe principal](img/classe-principal.png)
-![MathController](img/math-controller.png)
-![Aplicação em execução](img/app-running.png)
-![Teste endpoint GET](img/teste-get.png)
-![Teste endpoint POST](img/teste-post.png)
-![Teste divisão por zero](img/teste-divisao-zero.png)
-![Repositório Git](img/repositorio-git.png)
-
-## 10. Organização do Código
-
-O código foi organizado no pacote base `com.br.infnet.tp1dr1`:
-
-- `Tp1dr1Application`: classe principal da aplicação.
-- `controller/MathController`: controller REST com as rotas matemáticas.
-- `dto/MathResponse`: resposta para operações com parâmetros `a` e `b`.
-- `dto/PowerResponse`: resposta específica para exponenciação com `base` e `exponent`.
-- `MathControllerTest`: testes HTTP automatizados dos endpoints.
-
-## 11. Desenvolvimento dos Endpoints REST
-
-O controller usa `@RestController` e `@RequestMapping("/api/math")`. Cada rota usa `@RequestMapping` com `method = {RequestMethod.GET, RequestMethod.POST}`, garantindo o mesmo comportamento para GET e POST.
-
-Endpoints implementados:
-
-| Operação | Endpoint | Parâmetros |
+| Camada | Caminho | Responsabilidade |
 |---|---|---|
-| Adição | `/api/math/add` | `a`, `b` |
-| Subtração | `/api/math/subtract` | `a`, `b` |
-| Multiplicação | `/api/math/multiply` | `a`, `b` |
-| Divisão | `/api/math/divide` | `a`, `b` |
-| Exponenciação | `/api/math/power` | `base`, `exponent` |
+| Controller | `controllers/PassagemController.java` | Receber as requisições HTTP e retornar os status corretos. |
+| Service | `services/PassagemService.java` | Manter a lista em memória, aplicar regras de negócio e converter objetos. |
+| DTOs | `dtos/PassagemRequestDTO.java` e `dtos/PassagemResponseDTO.java` | Separar dados de entrada e saída da API. |
+| Model | `models/Passagem.java` | Representar a passagem usada internamente pelo service. |
 
-## 12. Exemplos de Chamadas e Respostas
+## 6. Model e DTOs
 
-Adição:
+A classe `Passagem` usa Lombok com `@Data`, `@AllArgsConstructor` e `@NoArgsConstructor`. Ela contém os campos exigidos:
+
+- `id`
+- `passageiro`
+- `assento`
+- `origem`
+- `destino`
+- `data`
+- `status`
+
+O DTO de entrada, `PassagemRequestDTO`, recebe os dados enviados pelo cliente na criação e na atualização. O DTO de saída, `PassagemResponseDTO`, inclui o `id` gerado pela aplicação.
+
+Nenhum DTO usa anotações como `@NotBlank`, `@NotNull` ou `@Size`, pois a atividade pede para não usar Bean Validation.
+
+## 7. Armazenamento em memória
+
+O `PassagemService` mantém os dados em:
+
+```java
+private List<Passagem> passagens = new ArrayList<>();
+private Long idCounter = 1L;
+```
+
+No construtor do service, três passagens iniciais são cadastradas. Cada uma recebe um ID gerado por `idCounter`, e o contador é incrementado após cada inserção.
+
+O service também concentra os métodos auxiliares de conversão:
+
+- `toModel`
+- `toResponseDTO`
+- `atualizarDados`
+
+Essa organização evita repetir a montagem de objetos no controller.
+
+## 8. Endpoints implementados
+
+| Fluxo | Método e endpoint | Status de sucesso |
+|---|---|---|
+| Listar passagens | `GET /passagens` | `200 OK` |
+| Criar passagem | `POST /passagens` | `201 Created` |
+| Buscar por ID | `GET /passagens/{id}` | `200 OK` |
+| Atualizar por ID | `PUT /passagens/{id}` | `200 OK` |
+| Excluir por ID | `DELETE /passagens/{id}` | `204 No Content` |
+| Buscar por destino | `GET /passagens/busca?destino=...` | `200 OK` |
+
+A busca por ID usa `stream().filter().findFirst()`. A exclusão usa `removeIf`, conforme o enunciado.
+
+## 9. Tratamento de erros
+
+O service usa `ResponseStatusException` nos casos de erro:
+
+| Situação | Status |
+|---|---|
+| Assento já reservado na criação | `400 Bad Request` |
+| Assento já reservado na atualização | `400 Bad Request` |
+| Assento ausente ou nulo | `400 Bad Request` |
+| ID inexistente na busca | `404 Not Found` |
+| ID inexistente na atualização | `404 Not Found` |
+| ID inexistente na exclusão | `404 Not Found` |
+
+Na atualização, o service permite manter o mesmo assento da passagem atual. Se o novo assento pertencer a outra passagem, a API retorna `400 Bad Request`.
+
+## 10. Exemplos de requisições
+
+Criação de passagem:
 
 ```bash
-curl "http://localhost:8080/api/math/add?a=10&b=5"
+curl -i -X POST "http://localhost:8080/passagens" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "passageiro": "Carlos Souza",
+    "assento": 10,
+    "origem": "Sao Paulo",
+    "destino": "Curitiba",
+    "data": "2026-06-15",
+    "status": "Reservada"
+  }'
 ```
 
-```json
-{
-  "operation": "addition",
-  "a": 10.0,
-  "b": 5.0,
-  "result": 15.0
-}
-```
-
-Subtração:
+Atualização de passagem:
 
 ```bash
-curl "http://localhost:8080/api/math/subtract?a=10&b=5"
+curl -i -X PUT "http://localhost:8080/passagens/1" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "passageiro": "Carlos Souza Atualizado",
+    "assento": 11,
+    "origem": "Sao Paulo",
+    "destino": "Florianopolis",
+    "data": "2026-06-20",
+    "status": "Confirmada"
+  }'
 ```
 
-```json
-{
-  "operation": "subtraction",
-  "a": 10.0,
-  "b": 5.0,
-  "result": 5.0
-}
-```
-
-Multiplicação:
+Busca por destino:
 
 ```bash
-curl "http://localhost:8080/api/math/multiply?a=10&b=5"
+curl -i "http://localhost:8080/passagens/busca?destino=Rio%20de%20Janeiro"
 ```
 
-```json
-{
-  "operation": "multiplication",
-  "a": 10.0,
-  "b": 5.0,
-  "result": 50.0
-}
-```
+## 11. Testes realizados
 
-Divisão:
+Foram criados testes automatizados em `PassagemControllerTest`, usando a aplicação em porta aleatória. Os testes exercitam os endpoints por HTTP.
 
-```bash
-curl "http://localhost:8080/api/math/divide?a=10&b=5"
-```
+| Fluxo testado | Resultado esperado |
+|---|---|
+| `GET /passagens` | Retorna as 3 passagens iniciais com `200 OK`. |
+| `POST /passagens` | Cria uma passagem com `201 Created`. |
+| `POST /passagens` com assento repetido | Retorna `400 Bad Request`. |
+| `POST /passagens` com assento nulo | Retorna `400 Bad Request`. |
+| `GET /passagens/{id}` existente | Retorna `200 OK`. |
+| `GET /passagens/{id}` inexistente | Retorna `404 Not Found`. |
+| `PUT /passagens/{id}` existente | Atualiza e retorna `200 OK`. |
+| `PUT /passagens/{id}` inexistente | Retorna `404 Not Found`. |
+| `PUT /passagens/{id}` com assento de outra passagem | Retorna `400 Bad Request`. |
+| `DELETE /passagens/{id}` existente | Retorna `204 No Content`. |
+| `DELETE /passagens/{id}` inexistente | Retorna `404 Not Found`. |
+| `GET /passagens/busca?destino=...` | Retorna apenas passagens com o destino informado. |
 
-```json
-{
-  "operation": "division",
-  "a": 10.0,
-  "b": 5.0,
-  "result": 2.0
-}
-```
-
-Divisão por zero:
-
-```bash
-curl "http://localhost:8080/api/math/divide?a=10&b=0"
-```
-
-```json
-{
-  "error": "Division by zero is not allowed"
-}
-```
-
-Exponenciação:
-
-```bash
-curl "http://localhost:8080/api/math/power?base=2&exponent=3"
-```
-
-```json
-{
-  "operation": "power",
-  "base": 2.0,
-  "exponent": 3.0,
-  "result": 8.0
-}
-```
-
-## 13. Testes Realizados
-
-Foram criados testes automatizados com JUnit 5 e `HttpClient`, subindo a aplicação em porta aleatória. Os testes verificam:
-
-- GET e POST da adição.
-- GET e POST da subtração.
-- GET e POST da multiplicação.
-- GET e POST da divisão.
-- GET e POST da exponenciação.
-- HTTP 400 para divisão por zero em GET e POST.
-
-Comandos usados:
+Comando executado:
 
 ```bash
 ./mvnw test
-./mvnw clean package
 ```
 
-## 14. Repositório Git
+Resultado obtido:
 
-O projeto foi preparado para versionamento com Git. Comandos locais:
-
-```bash
-git init
-git add .
-git commit -m "Initial Spring Boot math REST service"
+```text
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
 ```
 
-Caso seja usado GitHub, GitLab ou Bitbucket, o remoto pode ser configurado com:
+Também foi feita uma rodada manual com `curl` em `http://localhost:8080`:
 
-```bash
-git remote add origin https://github.com/seu-usuario/tp1dr1.git
-git branch -M main
-git push -u origin main
-```
+| Chamada manual | Status obtido |
+|---|---|
+| `GET /passagens` | `200` |
+| `GET /passagens/1` | `200` |
+| `GET /passagens/999` | `404` |
+| `POST /passagens` | `201` |
+| `POST /passagens` com assento repetido | `400` |
+| `POST /passagens` com assento nulo | `400` |
+| `PUT /passagens/1` | `200` |
+| `PUT /passagens/999` | `404` |
+| `PUT /passagens/1` com assento de outra passagem | `400` |
+| `DELETE /passagens/1` | `204` |
+| `DELETE /passagens/999` | `404` |
+| `GET /passagens/busca?destino=Rio%20de%20Janeiro` | `200` |
 
-Link do repositório remoto: adicionar aqui quando disponível.
+## 12. Conclusão
 
-## 15. Conclusão
+A aplicação atende à proposta da atividade principal: expõe um CRUD REST para passagens, usa armazenamento em memória com `ArrayList`, separa responsabilidades em camadas, trabalha com DTOs e aplica os status HTTP pedidos.
 
-A aplicação atende aos requisitos propostos: usa Maven, Spring Boot e Spring Web; expõe cinco operações matemáticas por GET e POST; trata divisão por zero com HTTP 400; possui testes automatizados; e inclui documentação para execução, testes e avaliação acadêmica.
+Além da aplicação principal, a entrega inclui a pasta `tp2dr1-cli`, criada pela Spring Boot CLI para atender à prática de geração por linha de comando.
 
-## 16. Referências
+## 13. Referências
 
-- Spring Initializr: https://start.spring.io/
 - Spring Boot Documentation: https://docs.spring.io/spring-boot/
+- Spring Initializr: https://start.spring.io/
 - Maven Documentation: https://maven.apache.org/guides/
-- JUnit 5 Documentation: https://junit.org/junit5/docs/current/user-guide/
+- Lombok: https://projectlombok.org/
